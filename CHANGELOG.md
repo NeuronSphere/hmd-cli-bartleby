@@ -2,6 +2,12 @@
 
 ## 2026-12-13
 
+- test: Robot cases for the shared vocabulary in the hmd-tf-bartleby image
+  (NERD007 SPEC003–SPEC005): a manifest with no `needs_*` setting renders the
+  shared types and statuses and writes `needs_vocabulary.json` beside
+  `needs.json`; a repository type extends the vocabulary; an identical copy
+  builds with a notice; a redefinition fails the build; a status outside the
+  ladder warns and builds.
 - feat: the shared needs vocabulary (NERD007 SPEC001, SPEC006–SPEC008).
   `src/go/reqtrace/vocabulary.json` is the one definition of the need types, the
   status ladder and closing statuses, status aliases, link types (empty until

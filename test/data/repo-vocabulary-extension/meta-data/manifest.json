@@ -1,0 +1,6 @@
+{
+  "name": "test-vocabulary-extension",
+  "bartleby": {"roots": {"main": {"root_doc": "index", "builders": ["html"], "config": {
+    "needs_types": [{"directive": "nep", "title": "Enhancement Proposal", "prefix": "NEP_", "color": "#BFD8D2"}]
+  }}}}
+}

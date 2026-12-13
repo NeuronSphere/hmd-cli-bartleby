@@ -1,0 +1,4 @@
+{
+  "name": "test-shared-vocabulary",
+  "bartleby": {"roots": {"main": {"root_doc": "index", "builders": ["html"]}}}
+}

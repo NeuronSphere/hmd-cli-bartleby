@@ -1,2 +1,4 @@
 **/target/
 **/STDOUT
+# Fixtures the vocabulary tests write from the shared vocabulary at run time.
+generated/

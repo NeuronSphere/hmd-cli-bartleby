@@ -16,7 +16,7 @@ generated from those declarations.
 Summary
 -------
 
-133 requirement items, verified by 216 Go tests and 35 Robot tests.
+133 requirement items, verified by 216 Go tests and 40 Robot tests.
 
 .. list-table::
    :header-rows: 1
@@ -2139,91 +2139,126 @@ Robot Framework tests
     :links: HMD_CLI_BARTLEBY_REQ_EXEC_009
     :tags: robot
 
-    ``test/bartleby_cli.robot:103``
+    ``test/bartleby_cli.robot:104``
 
 .. test:: bartleby_cli: A Failed Build With --explain Still Fails
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_4DA73F37
     :links: HMD_CLI_BARTLEBY_REQ_EXPL_002, HMD_CLI_BARTLEBY_REQ_EXPL_002_SPEC001
     :tags: robot
 
-    ``test/bartleby_cli.robot:173``
+    ``test/bartleby_cli.robot:174``
 
 .. test:: bartleby_cli: A Leftover Container Is Removed And The Build Retried
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_08DF96C3
     :links: HMD_CLI_BARTLEBY_REQ_EXEC_007
     :tags: robot
 
-    ``test/bartleby_cli.robot:124``
+    ``test/bartleby_cli.robot:125``
 
 .. test:: bartleby_cli: A Repo With No PlantUML Files Is Not An Error
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_511A8BF3
     :links: HMD_CLI_BARTLEBY_REQ_PUML_002
     :tags: robot
 
-    ``test/bartleby_cli.robot:89``
+    ``test/bartleby_cli.robot:90``
+
+.. test:: bartleby_cli: Conflicting Need Type Redefinition Fails The Build
+    :id: HMD_CLI_BARTLEBY_TEST_ROBOT_4B126977
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC004
+    :tags: robot
+
+    ``test/bartleby_cli.robot:247``
 
 .. test:: bartleby_cli: Container Output Is Streamed To The Caller
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_616B5CF3
     :links: HMD_CLI_BARTLEBY_REQ_EXEC_008
     :tags: robot
 
-    ``test/bartleby_cli.robot:95``
+    ``test/bartleby_cli.robot:96``
 
 .. test:: bartleby_cli: Default Build Produces Every Default Builder
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_5E7F915C
     :links: HMD_CLI_BARTLEBY_REQ_CLI_001
     :tags: robot
 
-    ``test/bartleby_cli.robot:44``
+    ``test/bartleby_cli.robot:45``
 
 .. test:: bartleby_cli: Explain Dry Run Shows Exactly What Would Be Sent
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_343BFA8A
     :links: HMD_CLI_BARTLEBY_REQ_EXPL_001, HMD_CLI_BARTLEBY_REQ_EXPL_003, HMD_CLI_BARTLEBY_REQ_EXPL_006
     :tags: robot
 
-    ``test/bartleby_cli.robot:155``
+    ``test/bartleby_cli.robot:156``
 
 .. test:: bartleby_cli: HTML Build Produces An Index File
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_73015634
     :links: HMD_CLI_BARTLEBY_REQ_CLI_002
     :tags: robot
 
-    ``test/bartleby_cli.robot:26``
+    ``test/bartleby_cli.robot:27``
+
+.. test:: bartleby_cli: Identical Copy Of Shared Need Type Builds With Notice
+    :id: HMD_CLI_BARTLEBY_TEST_ROBOT_FBDEFFDA
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC004
+    :tags: robot
+
+    ``test/bartleby_cli.robot:231``
 
 .. test:: bartleby_cli: Interrupting A Build Removes The Container
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_683F3788
     :links: HMD_CLI_BARTLEBY_REQ_EXEC_010
     :tags: robot
 
-    ``test/bartleby_cli.robot:136``
+    ``test/bartleby_cli.robot:137``
 
 .. test:: bartleby_cli: PDF Build Produces A PDF File
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_A16AF98D
     :links: HMD_CLI_BARTLEBY_REQ_CLI_002
     :tags: robot
 
-    ``test/bartleby_cli.robot:32``
+    ``test/bartleby_cli.robot:33``
 
 .. test:: bartleby_cli: PlantUML Files Are Rendered To Images
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_17CEF969
     :links: HMD_CLI_BARTLEBY_REQ_PUML_001
     :tags: robot
 
-    ``test/bartleby_cli.robot:83``
+    ``test/bartleby_cli.robot:84``
+
+.. test:: bartleby_cli: Repository Need Type Extends Shared Vocabulary
+    :id: HMD_CLI_BARTLEBY_TEST_ROBOT_D57B39E5
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC004
+    :tags: robot
+
+    ``test/bartleby_cli.robot:219``
+
+.. test:: bartleby_cli: Shared Needs Vocabulary Renders Without Repository Config
+    :id: HMD_CLI_BARTLEBY_TEST_ROBOT_1FC666C6
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC003
+    :tags: robot
+
+    ``test/bartleby_cli.robot:198``
 
 .. test:: bartleby_cli: Sources Are Staged Into The Build
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_A79842A2
     :links: HMD_CLI_BARTLEBY_REQ_SRC_001, HMD_CLI_BARTLEBY_REQ_SRC_003
     :tags: robot
 
-    ``test/bartleby_cli.robot:55``
+    ``test/bartleby_cli.robot:56``
 
 .. test:: bartleby_cli: Sources Leave The Docs Tree Exactly As They Found It
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_44DD30E5
     :links: HMD_CLI_BARTLEBY_REQ_SRC_004
     :tags: robot
 
-    ``test/bartleby_cli.robot:68``
+    ``test/bartleby_cli.robot:69``
+
+.. test:: bartleby_cli: Status Outside The Ladder Warns And Builds
+    :id: HMD_CLI_BARTLEBY_TEST_ROBOT_56556D28
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC003, HMD_CLI_BARTLEBY_NERD007_SPEC005
+    :tags: robot
+
+    ``test/bartleby_cli.robot:269``
 
 .. test:: cli: A Runtime Error Does Not Print Usage
     :id: HMD_CLI_BARTLEBY_TEST_ROBOT_A4DE8FF0
