@@ -97,7 +97,7 @@ func LoadNeeds(path string) (Needs, error) {
 func (n Needs) WithoutProposals() Needs {
 	kept := make(map[string]Need, len(n.Items))
 	for id, item := range n.Items {
-		if (item.Type == "req" || item.Type == "spec") && strings.HasPrefix(item.Docname, "proposals/") {
+		if tracedTypes[item.Type] && strings.HasPrefix(item.Docname, "proposals/") {
 			continue
 		}
 		kept[id] = item
@@ -754,6 +754,9 @@ func runVerify(o RunOptions, repo string, out, errOut io.Writer) error {
 	needs, err := LoadNeeds(needsPath)
 	if err != nil {
 		return fmt.Errorf("verify: reading needs.json (build the docs with \"bartleby html\" first): %w", err)
+	}
+	if err := CheckRenderedVocabulary(needsPath); err != nil {
+		return fmt.Errorf("verify: %w", err)
 	}
 	if !o.IncludeProposals {
 		needs = needs.WithoutProposals()

@@ -18,7 +18,22 @@ reqtrace                 # regenerate the matrix
 reqtrace -check          # fail on a gap or stale output; for CI
 reqtrace -repo /path     # explicit repository root (default: walk up for meta-data/manifest.json)
 reqtrace -quiet          # print nothing on success
+reqtrace -vocabulary     # print the shared needs vocabulary (vocabulary.json) as JSON
+reqtrace -vocabulary-check DIR
+                         # classify the needs_* manifest entries of a repository, or a
+                         # directory of repositories, as copy, extension or conflict;
+                         # exit non-zero on a conflict
 ```
+
+## The needs vocabulary
+
+`vocabulary.json` is the one definition of the sphinx-needs vocabulary: need types, the
+status ladder and its closing statuses, status aliases, link types and the options every
+need carries. It is embedded in this module and returned by `Vocabulary()`. The
+`hmd-tf-bartleby` image renders documentation with the vocabulary of the `reqtrace`
+release it pins, and writes it beside `needs.json` as `needs_vocabulary.json`;
+`reqtrace -verify` refuses a `needs.json` rendered with another vocabulary version. Raise
+`version` on every change to the file.
 
 Or as a library:
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-13
+
+- feat: the shared needs vocabulary (NERD007 SPEC001, SPEC006–SPEC008).
+  `src/go/reqtrace/vocabulary.json` is the one definition of the need types, the
+  status ladder and closing statuses, status aliases, link types (empty until
+  SPEC002) and required options; it is embedded, returned by `Vocabulary()` and
+  printed by `reqtrace -vocabulary` / `bartleby reqs --vocabulary`. reqtrace
+  parses every vocabulary need type plus a repository's added `needs_types`, and
+  gives each need a stage beside its raw status (`approved` and `accepted` are
+  stage `approved`); a repository's `needs_status_stages` may add aliases, and
+  one that remaps a shared status or alias is an error (`closed` is read as
+  `superseded`, with a deprecation notice). `-verify` refuses a `needs.json`
+  without a matching `needs_vocabulary.json` beside it. `-vocabulary-check DIR`
+  classifies each manifest's `needs_*` entries as copy, extension or conflict,
+  lists statuses in use that are neither statuses nor aliases, and fails only on
+  a conflict.
+- fix: a test naming a requirement in `docs/proposals` (a NERD specification) no
+  longer fails `reqtrace -check` as an unknown reference when proposals are not
+  being judged; a reference to an ID that exists nowhere still does.
+
 ## 2026-11-16
 
 - fix: raise dependency floors for the security fixes (hmd-cli-app ~=1.2.623 -> ~=1.2.634); the build keeps existing pins (`--no-upgrade`), so a floor is what moves the lock

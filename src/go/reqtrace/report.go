@@ -44,6 +44,15 @@ func Validate(m Model) []Problem {
 
 	index := m.RequirementIndex()
 	coverage := m.Coverage()
+	// An ID in docs/proposals exists even when proposals are not judged.
+	excluded := make(map[string]bool, len(m.Excluded))
+	for _, id := range m.Excluded {
+		excluded[id] = true
+	}
+	exists := func(id string) bool {
+		_, ok := index[id]
+		return ok || excluded[id]
+	}
 
 	if len(m.Requirements) == 0 {
 		problems = append(problems, Problem{
@@ -69,7 +78,7 @@ func Validate(m Model) []Problem {
 	// A :links: target that does not exist, e.g. a spec pointing at a renamed req.
 	for _, r := range m.Requirements {
 		for _, target := range r.Links {
-			if _, ok := index[target]; !ok {
+			if !exists(target) {
 				problems = append(problems, Problem{
 					Kind:    ProblemBadLink,
 					Where:   location(r.File, r.Line),
@@ -82,7 +91,7 @@ func Validate(m Model) []Problem {
 	// A test claiming a requirement that does not exist.
 	for _, t := range m.Tests {
 		for _, id := range t.Requirements {
-			if _, ok := index[id]; !ok {
+			if !exists(id) {
 				problems = append(problems, Problem{
 					Kind:    ProblemUnknownRef,
 					Where:   location(t.File, t.Line),

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/neuronsphere/hmd-cli-bartleby/src/go/reqtrace"
 )
 
 // writeReqsFixture builds the smallest repository reqtrace will accept: a name
@@ -147,7 +149,7 @@ func TestReqsVerifyIsTheSameToolAsReqtraceVerify(t *testing.T) {
 	output, err := runReqs(t, reqsOptions{
 		repo:    root,
 		verify:  true,
-		needs:   fixture("needs.json"),
+		needs:   renderedNeeds(t),
 		results: []string{"python=" + fixture("python-output.xml")},
 		out:     "-",
 	})
@@ -161,7 +163,7 @@ func TestReqsVerifyIsTheSameToolAsReqtraceVerify(t *testing.T) {
 	if _, err := runReqs(t, reqsOptions{
 		repo:    root,
 		verify:  true,
-		needs:   fixture("needs.json"),
+		needs:   renderedNeeds(t),
 		results: []string{"go=" + fixture("go-output.xml")},
 		out:     "-",
 	}); err == nil {
@@ -184,7 +186,7 @@ func TestReqsVerifyReadsBenderRunFolders(t *testing.T) {
 	output, err := runReqs(t, reqsOptions{
 		repo:   root,
 		verify: true,
-		needs:  fixture("needs.json"),
+		needs:  renderedNeeds(t),
 		runs:   []string{fixture("runs")},
 		out:    "-",
 	})
@@ -201,12 +203,41 @@ func TestReqsVerifyReadsBenderRunFolders(t *testing.T) {
 	output, _ = runReqs(t, reqsOptions{
 		repo:    root,
 		verify:  true,
-		needs:   fixture("needs.json"),
+		needs:   renderedNeeds(t),
 		runs:    []string{fixture("runs")},
 		allRuns: true,
 		out:     "-",
 	})
 	if !strings.Contains(output, "python 2026-10-26T090000Z: ") || !strings.Contains(output, "python 2026-10-26T100000Z: ") {
 		t.Errorf("--all-runs output:\n%s", output)
+	}
+}
+
+// renderedNeeds stages the needs.json fixture with the needs_vocabulary.json a
+// render beside it leaves, as reqtrace -verify requires.
+func renderedNeeds(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", "reqtrace", "testdata", "verify", "needs.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "needs.json"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, reqtrace.RenderedVocabularyFile), reqtrace.VocabularyJSON(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return filepath.Join(dir, "needs.json")
+}
+
+// Requirements: HMD_CLI_BARTLEBY_NERD007_SPEC001
+func TestReqsVocabularyPrintsTheSharedVocabulary(t *testing.T) {
+	output, err := runReqs(t, reqsOptions{vocabulary: true})
+	if err != nil {
+		t.Fatalf("bartleby reqs --vocabulary: %v", err)
+	}
+	if output != string(reqtrace.VocabularyJSON()) {
+		t.Errorf("bartleby reqs --vocabulary must print reqtrace's vocabulary.json unchanged, got:\n%s", output)
 	}
 }

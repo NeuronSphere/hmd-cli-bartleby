@@ -159,10 +159,7 @@ func TestLoadRunsDirAllRunsKeepsEveryRun(t *testing.T) {
 // Requirements: REQ_VERIFY_009
 func TestRunIDsAppearInThePageAndJSON(t *testing.T) {
 	repo := t.TempDir()
-	needs, err := filepath.Abs(verifyFixture("needs.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	needs := stageRenderedNeeds(t, Vocabulary().Version)
 	dir, err := filepath.Abs(runsFixture(""))
 	if err != nil {
 		t.Fatal(err)

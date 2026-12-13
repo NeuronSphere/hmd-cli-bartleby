@@ -1,6 +1,7 @@
 package reqtrace
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -25,6 +26,15 @@ type RunOptions struct {
 	// Verify, when set, joins a needs.json export with test results instead of
 	// generating or checking the traceability matrix. See verify.go.
 	Verify *VerifyOptions
+	// Vocabulary prints the shared needs vocabulary (vocabulary.json) and
+	// does nothing else.
+	Vocabulary bool
+	// VocabularyCheck, when set, is a workspace (a repository, or a directory
+	// of repositories) whose manifests' needs_* entries are classified against
+	// the shared vocabulary. It fails only on a conflict. See vocabcheck.go.
+	VocabularyCheck string
+	// JSON prints the vocabulary check as JSON. (-verify has its own.)
+	JSON bool
 	// Out receives the summary, Err the problems. Nil means stdout and stderr.
 	Out, Err io.Writer
 }
@@ -43,6 +53,14 @@ func Run(o RunOptions) error {
 		errOut = os.Stderr
 	}
 
+	if o.Vocabulary {
+		_, err := out.Write(VocabularyJSON())
+		return err
+	}
+	if o.VocabularyCheck != "" {
+		return runVocabularyCheck(o, out)
+	}
+
 	repo := o.Repo
 	if repo == "" {
 		cwd, err := os.Getwd()
@@ -59,7 +77,16 @@ func Run(o RunOptions) error {
 		return runVerify(o, repo, out, errOut)
 	}
 
+	vocabulary, err := LoadRepoVocabulary(repo)
+	if err != nil {
+		return err
+	}
+	for _, notice := range vocabulary.Notices {
+		fmt.Fprintln(errOut, notice)
+	}
+
 	layout := DefaultLayout(repo)
+	layout.Vocabulary = &vocabulary
 	if o.IncludeProposals {
 		layout.ExtraRequirementsDirs = append(layout.ExtraRequirementsDirs, ProposalsDir())
 	}
@@ -109,4 +136,31 @@ func staleSuffix(staleErr error) string {
 		return ""
 	}
 	return ", plus stale generated output"
+}
+
+func runVocabularyCheck(o RunOptions, out io.Writer) error {
+	report, err := CheckVocabulary(o.VocabularyCheck)
+	if err != nil {
+		return err
+	}
+	if o.JSON {
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(report); err != nil {
+			return err
+		}
+	} else {
+		RenderVocabularyReport(out, report)
+	}
+	if n := report.Conflicts(); n > 0 {
+		return fmt.Errorf("vocabulary check failed: %d conflicting needs_* entr%s", n, plural(n, "y", "ies"))
+	}
+	return nil
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
 }

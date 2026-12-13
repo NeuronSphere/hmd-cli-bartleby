@@ -16,7 +16,7 @@ generated from those declarations.
 Summary
 -------
 
-133 requirement items, verified by 209 Go tests and 35 Robot tests.
+133 requirement items, verified by 216 Go tests and 35 Robot tests.
 
 .. list-table::
    :header-rows: 1
@@ -152,7 +152,7 @@ Summary
      - 0
    * - TRACE
      - 12
-     - 31
+     - 33
      - 0
    * - TRACE_002
      - 1
@@ -524,7 +524,7 @@ Coverage by requirement
      - reqtrace.TestValidateReportsUntaggedTests
      - implemented
    * - :need:`HMD_CLI_BARTLEBY_REQ_TRACE_005`
-     - reqtrace.TestValidateReportsUnresolvableReferences
+     - reqtrace.TestClaimOfAnExcludedProposalResolves, reqtrace.TestValidateReportsUnresolvableReferences
      - implemented
    * - :need:`HMD_CLI_BARTLEBY_REQ_TRACE_006`
      - reqtrace.TestCheckFreshDetectsStaleness, reqtrace.TestRenderIsDeterministic
@@ -551,7 +551,7 @@ Coverage by requirement
      - reqtrace.TestLoadWorksWithRobotTestsOnly, reqtrace.TestParseGoTestsToleratesNoGoTree
      - implemented
    * - :need:`HMD_CLI_BARTLEBY_REQ_TRACE_012`
-     - reqtrace.TestLoadAlsoReadsDocsProposals, reqtrace.TestLoadWorksWithOnlyDocsProposals, reqtrace.TestRunOnlyScansProposalsWhenIncluded
+     - reqtrace.TestClaimOfAnExcludedProposalResolves, reqtrace.TestLoadAlsoReadsDocsProposals, reqtrace.TestLoadWorksWithOnlyDocsProposals, reqtrace.TestRunOnlyScansProposalsWhenIncluded
      - implemented
    * - :need:`HMD_CLI_BARTLEBY_REQ_VERIFY_001`
      - reqtrace.TestLoadNeedsReadsRequirementsAndTestItems, reqtrace.TestWithoutProposalsDropsNERDItems
@@ -951,35 +951,42 @@ Run with ``make test``. No Docker required.
     :links: HMD_CLI_BARTLEBY_REQ_TRACE_010
     :tags: go
 
-    ``src/go/bartleby/cmd/reqs_test.go:95``
+    ``src/go/bartleby/cmd/reqs_test.go:97``
 
 .. test:: cmd.TestReqsGeneratesTheMatrix
     :id: HMD_CLI_BARTLEBY_TEST_GO_4613D722
     :links: HMD_CLI_BARTLEBY_REQ_TRACE_010
     :tags: go
 
-    ``src/go/bartleby/cmd/reqs_test.go:68``
+    ``src/go/bartleby/cmd/reqs_test.go:70``
 
 .. test:: cmd.TestReqsQuietPrintsNothingOnSuccess
     :id: HMD_CLI_BARTLEBY_TEST_GO_286EB09F
     :links: HMD_CLI_BARTLEBY_REQ_TRACE_010
     :tags: go
 
-    ``src/go/bartleby/cmd/reqs_test.go:120``
+    ``src/go/bartleby/cmd/reqs_test.go:122``
 
 .. test:: cmd.TestReqsVerifyIsTheSameToolAsReqtraceVerify
     :id: HMD_CLI_BARTLEBY_TEST_GO_F939B01C
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_005
     :tags: go
 
-    ``src/go/bartleby/cmd/reqs_test.go:137``
+    ``src/go/bartleby/cmd/reqs_test.go:139``
 
 .. test:: cmd.TestReqsVerifyReadsBenderRunFolders
     :id: HMD_CLI_BARTLEBY_TEST_GO_3590E6F8
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_008
     :tags: go
 
-    ``src/go/bartleby/cmd/reqs_test.go:173``
+    ``src/go/bartleby/cmd/reqs_test.go:175``
+
+.. test:: cmd.TestReqsVocabularyPrintsTheSharedVocabulary
+    :id: HMD_CLI_BARTLEBY_TEST_GO_D62C86AA
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC001
+    :tags: go
+
+    ``src/go/bartleby/cmd/reqs_test.go:235``
 
 .. test:: cmd.TestResolveConfidential
     :id: HMD_CLI_BARTLEBY_TEST_GO_D13A9289
@@ -1422,12 +1429,26 @@ Run with ``make test``. No Docker required.
 
     ``src/go/reqtrace/benderrun_test.go:95``
 
+.. test:: reqtrace.TestApprovedIsAStage
+    :id: HMD_CLI_BARTLEBY_TEST_GO_C2A28E70
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC006
+    :tags: go
+
+    ``src/go/reqtrace/vocabulary_test.go:108``
+
 .. test:: reqtrace.TestCheckFreshDetectsStaleness
     :id: HMD_CLI_BARTLEBY_TEST_GO_112E0DD2
     :links: HMD_CLI_BARTLEBY_REQ_TRACE_006
     :tags: go
 
     ``src/go/reqtrace/reqtrace_test.go:520``
+
+.. test:: reqtrace.TestClaimOfAnExcludedProposalResolves
+    :id: HMD_CLI_BARTLEBY_TEST_GO_728C8133
+    :links: HMD_CLI_BARTLEBY_REQ_TRACE_005, HMD_CLI_BARTLEBY_REQ_TRACE_012
+    :tags: go
+
+    ``src/go/reqtrace/reqtrace_test.go:782``
 
 .. test:: reqtrace.TestExpandID
     :id: HMD_CLI_BARTLEBY_TEST_GO_74A0C9B5
@@ -1455,7 +1476,7 @@ Run with ``make test``. No Docker required.
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_001
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:55``
+    ``src/go/reqtrace/verify_test.go:56``
 
 .. test:: reqtrace.TestLoadReadsTheWholeRepository
     :id: HMD_CLI_BARTLEBY_TEST_GO_CCCB4CE7
@@ -1518,7 +1539,7 @@ Run with ``make test``. No Docker required.
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_002
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:117``
+    ``src/go/reqtrace/verify_test.go:118``
 
 .. test:: reqtrace.TestParseGoTests
     :id: HMD_CLI_BARTLEBY_TEST_GO_1F09D962
@@ -1567,21 +1588,21 @@ Run with ``make test``. No Docker required.
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_003
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:131``
+    ``src/go/reqtrace/verify_test.go:132``
 
 .. test:: reqtrace.TestParseRobotOutputSchema4
     :id: HMD_CLI_BARTLEBY_TEST_GO_ACE6C4E1
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_002
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:103``
+    ``src/go/reqtrace/verify_test.go:104``
 
 .. test:: reqtrace.TestParseRobotOutputSchema5WithNestedSuites
     :id: HMD_CLI_BARTLEBY_TEST_GO_83846A84
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_002
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:81``
+    ``src/go/reqtrace/verify_test.go:82``
 
 .. test:: reqtrace.TestParseRobotTests
     :id: HMD_CLI_BARTLEBY_TEST_GO_616ABF52
@@ -1602,7 +1623,14 @@ Run with ``make test``. No Docker required.
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_005
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:208``
+    ``src/go/reqtrace/verify_test.go:209``
+
+.. test:: reqtrace.TestRepoStatusAliasConflictFails
+    :id: HMD_CLI_BARTLEBY_TEST_GO_CF49A435
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC006
+    :tags: go
+
+    ``src/go/reqtrace/vocabulary_test.go:200``
 
 .. test:: reqtrace.TestRunIDsAppearInThePageAndJSON
     :id: HMD_CLI_BARTLEBY_TEST_GO_4B2ABD14
@@ -1630,7 +1658,7 @@ Run with ``make test``. No Docker required.
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_005
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:233``
+    ``src/go/reqtrace/verify_test.go:234``
 
 .. test:: reqtrace.TestValidateAcceptsExemptRequirements
     :id: HMD_CLI_BARTLEBY_TEST_GO_E8735AA4
@@ -1672,28 +1700,49 @@ Run with ``make test``. No Docker required.
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_004
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:193``
+    ``src/go/reqtrace/verify_test.go:194``
 
 .. test:: reqtrace.TestVerifyGivesOneVerdictPerImplementation
     :id: HMD_CLI_BARTLEBY_TEST_GO_23493C1D
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_003
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:149``
+    ``src/go/reqtrace/verify_test.go:150``
+
+.. test:: reqtrace.TestVerifyRejectsVocabularyMismatch
+    :id: HMD_CLI_BARTLEBY_TEST_GO_750E01CB
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC007
+    :tags: go
+
+    ``src/go/reqtrace/verify_test.go:330``
 
 .. test:: reqtrace.TestVerifyReportsResultsTheDocsDoNotDeclare
     :id: HMD_CLI_BARTLEBY_TEST_GO_C6922126
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_003, HMD_CLI_BARTLEBY_REQ_VERIFY_005
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:185``
+    ``src/go/reqtrace/verify_test.go:186``
+
+.. test:: reqtrace.TestVocabularyCheckClassifiesEntries
+    :id: HMD_CLI_BARTLEBY_TEST_GO_D71A3986
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC008
+    :tags: go
+
+    ``src/go/reqtrace/vocabcheck_test.go:33``
+
+.. test:: reqtrace.TestVocabularyContent
+    :id: HMD_CLI_BARTLEBY_TEST_GO_79C3F231
+    :links: HMD_CLI_BARTLEBY_NERD007_SPEC001
+    :tags: go
+
+    ``src/go/reqtrace/vocabulary_test.go:17``
 
 .. test:: reqtrace.TestWithoutProposalsDropsNERDItems
     :id: HMD_CLI_BARTLEBY_TEST_GO_6105578C
     :links: HMD_CLI_BARTLEBY_REQ_VERIFY_001
     :tags: go
 
-    ``src/go/reqtrace/verify_test.go:70``
+    ``src/go/reqtrace/verify_test.go:71``
 
 .. test:: runner.TestContainerNameIsAlwaysValid
     :id: HMD_CLI_BARTLEBY_TEST_GO_782398E0

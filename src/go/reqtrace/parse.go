@@ -13,8 +13,9 @@ import (
 	"strings"
 )
 
-// needDirective matches the start of a sphinx-needs item we care about.
-var needDirective = regexp.MustCompile(`^\s*\.\.\s+(req|spec)::\s*(.*)$`)
+// directiveLine matches the start of any RST directive. Whether it is a need
+// is decided by the vocabulary (RepoVocabulary.Directives), not here.
+var directiveLine = regexp.MustCompile(`^\s*\.\.\s+([A-Za-z][A-Za-z0-9_-]*)::\s*(.*)$`)
 
 // needOption matches an option line inside a needs directive.
 var needOption = regexp.MustCompile(`^\s*:([a-z_]+):\s*(.*)$`)
@@ -26,13 +27,31 @@ var goAnnotation = regexp.MustCompile(`(?i)^\s*(?://\s*)?Requirements?:\s*(.+)$`
 var robotRequirementTag = regexp.MustCompile(`^(?:HMD_[A-Z0-9_]*_)?(?:REQ|NERD)_?[A-Z0-9_]*$`)
 
 // ParseRequirements reads every .rst file under root, skipping the generated
-// page, and returns the req and spec items it finds.
+// page, and returns the req and spec items it finds: the needs traceability is
+// defined over (see ParseNeeds for every need).
 //
 // The parse is line-oriented rather than a full RST parse: a needs directive is
 // a directive line followed by indented option lines, which is unambiguous
 // enough, and it keeps this tool free of a docutils dependency.
 func ParseRequirements(root, repoRoot string, scheme Scheme) ([]Requirement, error) {
+	needs, err := ParseNeeds(root, repoRoot, scheme, SharedRepoVocabulary())
+	if err != nil {
+		return nil, err
+	}
 	var requirements []Requirement
+	for _, n := range needs {
+		if tracedTypes[n.Type] {
+			requirements = append(requirements, n)
+		}
+	}
+	return requirements, nil
+}
+
+// ParseNeeds reads every .rst file under root, skipping the generated page,
+// and returns every need whose directive the vocabulary declares, each with
+// its stage beside its raw status.
+func ParseNeeds(root, repoRoot string, scheme Scheme, rv RepoVocabulary) ([]Requirement, error) {
+	var needs []Requirement
 
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -45,21 +64,21 @@ func ParseRequirements(root, repoRoot string, scheme Scheme) ([]Requirement, err
 			return nil
 		}
 
-		found, err := parseRequirementFile(path, repoRoot, scheme)
+		found, err := parseRequirementFile(path, repoRoot, scheme, rv)
 		if err != nil {
 			return err
 		}
-		requirements = append(requirements, found...)
+		needs = append(needs, found...)
 		return nil
 	})
 	if err != nil {
-		return nil, fmt.Errorf("scanning %s for requirements: %w", root, err)
+		return nil, fmt.Errorf("scanning %s for needs: %w", root, err)
 	}
 
-	return requirements, nil
+	return needs, nil
 }
 
-func parseRequirementFile(path, repoRoot string, scheme Scheme) ([]Requirement, error) {
+func parseRequirementFile(path, repoRoot string, scheme Scheme, rv RepoVocabulary) ([]Requirement, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -75,6 +94,7 @@ func parseRequirementFile(path, repoRoot string, scheme Scheme) ([]Requirement, 
 
 	flush := func() {
 		if current != nil && current.ID != "" {
+			current.Stage = rv.Stage(current.Status)
 			requirements = append(requirements, *current)
 		}
 		current = nil
@@ -84,7 +104,7 @@ func parseRequirementFile(path, repoRoot string, scheme Scheme) ([]Requirement, 
 		lineNo++
 		line := scanner.Text()
 
-		if match := needDirective.FindStringSubmatch(line); match != nil {
+		if match := directiveLine.FindStringSubmatch(line); match != nil && rv.hasDirective(match[1]) {
 			flush()
 			current = &Requirement{
 				Type:   match[1],

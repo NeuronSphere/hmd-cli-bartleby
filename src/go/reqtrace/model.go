@@ -98,16 +98,19 @@ const (
 	KindRobot Kind = "robot"
 )
 
-// Requirement is a sphinx-needs req or spec item parsed out of the docs.
+// Requirement is a sphinx-needs item parsed out of the docs: a req or spec item
+// in Model.Requirements, any other need type in Model.Needs.
 type Requirement struct {
 	ID     string
-	Type   string // "req" or "spec"
+	Type   string // the need directive, such as "req" or "spec"
 	Title  string
-	Status string
-	Tags   []string
-	Links  []string // :links: targets, e.g. a spec pointing at its req
-	File   string   // path relative to the repo root
-	Line   int
+	Status string // the raw :status:, as written
+	// Stage is the vocabulary status Status normalises to, or StageUnknown.
+	Stage string
+	Tags  []string
+	Links []string // :links: targets, e.g. a spec pointing at its req
+	File  string   // path relative to the repo root
+	Line  int
 	// Prefix is the ID prefix of the repository this item was parsed from.
 	// Carried per item so a model may hold items from more than one repository.
 	Prefix string
@@ -169,8 +172,16 @@ func (t TestCase) Title() string {
 
 // Model is everything parsed from the repository.
 type Model struct {
+	// Requirements are the req and spec items, which traceability covers.
 	Requirements []Requirement
-	Tests        []TestCase
+	// Needs are the items of every other need type the vocabulary declares.
+	// They are parsed and staged but not traced.
+	Needs []Requirement
+	Tests []TestCase
+	// Excluded are the IDs of req and spec items in docs/proposals when those
+	// are not being judged. They are not covered or reported, but a test or a
+	// link naming one resolves: the requirement exists.
+	Excluded []string
 }
 
 // Sort puts the model in a stable order so the generated page and every report
@@ -178,6 +189,10 @@ type Model struct {
 func (m *Model) Sort() {
 	sort.Slice(m.Requirements, func(i, j int) bool {
 		return m.Requirements[i].ID < m.Requirements[j].ID
+	})
+	sort.Strings(m.Excluded)
+	sort.Slice(m.Needs, func(i, j int) bool {
+		return m.Needs[i].ID < m.Needs[j].ID
 	})
 	sort.Slice(m.Tests, func(i, j int) bool {
 		a, b := m.Tests[i], m.Tests[j]

@@ -773,3 +773,54 @@ func TestRunOnlyScansProposalsWhenIncluded(t *testing.T) {
 		t.Error("the generated page should mention the docs/proposals requirement when IncludeProposals is true")
 	}
 }
+
+// A test may name a NERD specification it verifies even when docs/proposals is
+// not being judged: the ID exists, so the claim resolves. A claim of an ID
+// that exists nowhere is still an unknown reference.
+//
+// Requirements: REQ_TRACE_005, REQ_TRACE_012
+func TestClaimOfAnExcludedProposalResolves(t *testing.T) {
+	root := writeRepo(t, sampleRequirements, `package thing
+
+import "testing"
+
+// Requirements: REQ_SEL_001, REQ_SEL_001_SPEC001
+func TestCovers(t *testing.T) {}
+
+// Requirements: HMD_CLI_BARTLEBY_NERD001_SPEC001
+func TestVerifiesANERDSpec(t *testing.T) {}
+
+// Requirements: HMD_CLI_BARTLEBY_NERD999_SPEC001
+func TestClaimsNothingThatExists(t *testing.T) {}
+`, "")
+	write(t, filepath.Join(root, "docs", "proposals", "NERD001_Sample.rst"), `
+.. req:: A NERD requirement
+    :id: HMD_CLI_BARTLEBY_NERD001
+    :status: approved
+
+.. spec:: A NERD spec
+    :id: HMD_CLI_BARTLEBY_NERD001_SPEC001
+    :links: HMD_CLI_BARTLEBY_NERD001
+    :status: approved
+`)
+
+	model, err := Load(DefaultLayout(root))
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	for _, r := range model.Requirements {
+		if strings.HasPrefix(r.File, "docs/proposals/") {
+			t.Errorf("%s: proposals are not judged unless included", r.ID)
+		}
+	}
+
+	var unknown []string
+	for _, p := range Validate(model) {
+		if p.Kind == ProblemUnknownRef {
+			unknown = append(unknown, p.Message)
+		}
+	}
+	if len(unknown) != 1 || !strings.Contains(unknown[0], "HMD_CLI_BARTLEBY_NERD999_SPEC001") {
+		t.Errorf("unknown references = %q, want only the NERD999 claim", unknown)
+	}
+}

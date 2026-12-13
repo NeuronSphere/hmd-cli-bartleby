@@ -34,6 +34,9 @@ type Layout struct {
 	// Scheme is the ID naming scheme. When zero, Load derives it from the
 	// repository name in meta-data/manifest.json.
 	Scheme Scheme
+	// Vocabulary is the needs vocabulary as this repository extends it. When
+	// nil, Load reads it from meta-data/manifest.json (LoadRepoVocabulary).
+	Vocabulary *RepoVocabulary
 }
 
 // DefaultLayout is this repository's layout.
@@ -58,6 +61,16 @@ func DefaultLayout(repoRoot string) Layout {
 // someone as a side effect of an unrelated change.
 func ProposalsDir() string {
 	return filepath.Join("docs", "proposals")
+}
+
+// includes reports whether dir is one of the requirements directories.
+func (l Layout) includes(dir string) bool {
+	for _, d := range append([]string{l.RequirementsDir}, l.ExtraRequirementsDirs...) {
+		if filepath.Clean(d) == filepath.Clean(dir) {
+			return true
+		}
+	}
+	return false
 }
 
 // GeneratedPath is the full path of the generated traceability page.
@@ -106,12 +119,42 @@ func Load(l Layout) (Model, error) {
 		scheme = derived
 	}
 
-	for _, dir := range requirementsDirs {
-		requirements, err := ParseRequirements(dir, l.RepoRoot, scheme)
+	rv := l.Vocabulary
+	if rv == nil {
+		loaded, err := LoadRepoVocabulary(l.RepoRoot)
 		if err != nil {
 			return m, err
 		}
-		m.Requirements = append(m.Requirements, requirements...)
+		rv = &loaded
+	}
+
+	for _, dir := range requirementsDirs {
+		needs, err := ParseNeeds(dir, l.RepoRoot, scheme, *rv)
+		if err != nil {
+			return m, err
+		}
+		for _, n := range needs {
+			if tracedTypes[n.Type] {
+				m.Requirements = append(m.Requirements, n)
+			} else {
+				m.Needs = append(m.Needs, n)
+			}
+		}
+	}
+
+	if !l.includes(ProposalsDir()) {
+		dir := filepath.Join(l.RepoRoot, ProposalsDir())
+		if _, err := os.Stat(dir); err == nil {
+			needs, err := ParseNeeds(dir, l.RepoRoot, scheme, *rv)
+			if err != nil {
+				return m, err
+			}
+			for _, n := range needs {
+				if tracedTypes[n.Type] {
+					m.Excluded = append(m.Excluded, n.ID)
+				}
+			}
+		}
 	}
 
 	goTests, err := ParseGoTests(filepath.Join(l.RepoRoot, l.GoRoot), l.RepoRoot, l.GoSkipDirs, scheme)

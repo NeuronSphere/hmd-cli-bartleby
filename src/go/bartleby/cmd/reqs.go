@@ -18,6 +18,8 @@ type reqsOptions struct {
 	allRuns          bool
 	out              string
 	json             bool
+	vocabulary       bool
+	vocabularyCheck  string
 }
 
 var reqsOpts reqsOptions
@@ -48,6 +50,9 @@ repository that does not otherwise use bartleby.`,
 			Repo:             reqsOpts.repo,
 			Quiet:            reqsOpts.quiet,
 			IncludeProposals: reqsOpts.includeProposals,
+			Vocabulary:       reqsOpts.vocabulary,
+			VocabularyCheck:  reqsOpts.vocabularyCheck,
+			JSON:             reqsOpts.json,
 			Out:              cmd.OutOrStdout(),
 			Err:              cmd.ErrOrStderr(),
 		}
@@ -83,5 +88,9 @@ func init() {
 	flags.StringVar(&reqsOpts.out, "out", "",
 		"for --verify: page to write (default docs/requirements/verification_matrix.rst; - for none)")
 	flags.BoolVar(&reqsOpts.json, "json", false,
-		"for --verify: print the verification as JSON")
+		"for --verify and --vocabulary-check: print the result as JSON")
+	flags.BoolVar(&reqsOpts.vocabulary, "vocabulary", false,
+		"print the shared needs vocabulary as JSON and exit")
+	flags.StringVar(&reqsOpts.vocabularyCheck, "vocabulary-check", "",
+		"classify the needs_* manifest entries of a repository, or a directory of repositories, against the shared vocabulary; exit non-zero on a conflict")
 }

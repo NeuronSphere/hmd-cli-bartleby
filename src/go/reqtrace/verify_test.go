@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -243,11 +244,13 @@ func TestRunVerifyWritesPageJSONAndFailsOnGaps(t *testing.T) {
 		return p
 	}
 
+	needsPath := stageRenderedNeeds(t, Vocabulary().Version)
+
 	var out, errOut bytes.Buffer
 	err := Run(RunOptions{
 		Repo: repo,
 		Verify: &VerifyOptions{
-			Needs:   abs("needs.json"),
+			Needs:   needsPath,
 			Results: []string{"python=" + abs("python-output.xml"), "go=" + abs("go-output.xml")},
 			JSON:    true,
 		},
@@ -276,7 +279,7 @@ func TestRunVerifyWritesPageJSONAndFailsOnGaps(t *testing.T) {
 	err = Run(RunOptions{
 		Repo: repo,
 		Verify: &VerifyOptions{
-			Needs:   abs("needs.json"),
+			Needs:   needsPath,
 			Results: []string{"python=" + abs("python-output.xml")},
 			Out:     "-",
 		},
@@ -289,7 +292,80 @@ func TestRunVerifyWritesPageJSONAndFailsOnGaps(t *testing.T) {
 		t.Errorf("summary = %q", out.String())
 	}
 
-	if err := Run(RunOptions{Repo: repo, Verify: &VerifyOptions{Needs: abs("needs.json")}, Out: &out, Err: &errOut}); err == nil {
+	if err := Run(RunOptions{Repo: repo, Verify: &VerifyOptions{Needs: needsPath}, Out: &out, Err: &errOut}); err == nil {
 		t.Error("verify without results must fail")
 	}
 }
+
+// stageRenderedNeeds copies the needs.json fixture into a directory of its own
+// and, unless version is negative, writes beside it the needs_vocabulary.json a
+// render with that vocabulary version leaves. The vocabulary is taken from
+// Vocabulary() rather than committed as a fixture, so this test data never
+// becomes a second copy of it.
+func stageRenderedNeeds(t *testing.T, version int) string {
+	t.Helper()
+	dir := t.TempDir()
+	data, err := os.ReadFile(verifyFixture("needs.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	needsPath := filepath.Join(dir, "needs.json")
+	write(t, needsPath, string(data))
+	if version >= 0 {
+		var raw map[string]any
+		if err := json.Unmarshal(VocabularyJSON(), &raw); err != nil {
+			t.Fatal(err)
+		}
+		raw["version"] = version
+		rendered, err := json.Marshal(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, filepath.Join(dir, RenderedVocabularyFile), string(rendered))
+	}
+	return needsPath
+}
+
+// Requirements: HMD_CLI_BARTLEBY_NERD007_SPEC007
+func TestVerifyRejectsVocabularyMismatch(t *testing.T) {
+	repo := t.TempDir()
+	results := []string{"python=" + verifyFixture("python-output.xml")}
+	ours := Vocabulary().Version
+
+	run := func(needsPath string) error {
+		return Run(RunOptions{
+			Repo:   repo,
+			Verify: &VerifyOptions{Needs: needsPath, Results: results, Out: "-"},
+			Out:    &bytes.Buffer{}, Err: &bytes.Buffer{},
+		})
+	}
+
+	for _, tc := range []struct {
+		name     string
+		rendered int // -1: no needs_vocabulary.json at all
+		want     []string
+	}{
+		{"missing", -1, []string{RenderedVocabularyFile, "hmd-tf-bartleby"}},
+		{"older render", ours - 1, []string{itoa(ours - 1), itoa(ours), "hmd-tf-bartleby"}},
+		{"newer render", ours + 1, []string{itoa(ours + 1), itoa(ours), "update reqtrace"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := run(stageRenderedNeeds(t, tc.rendered))
+			if err == nil {
+				t.Fatal("verify must refuse a needs.json rendered with another vocabulary")
+			}
+			for _, w := range tc.want {
+				if !strings.Contains(err.Error(), w) {
+					t.Errorf("error %q does not mention %q", err, w)
+				}
+			}
+		})
+	}
+
+	// The same version verifies as before.
+	if err := run(stageRenderedNeeds(t, ours)); err != nil {
+		t.Errorf("matching vocabulary: %v", err)
+	}
+}
+
+func itoa(i int) string { return strconv.Itoa(i) }

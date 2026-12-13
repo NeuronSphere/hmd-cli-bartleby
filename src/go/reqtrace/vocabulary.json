@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "types": [
+    {"directive": "req", "title": "Requirement", "prefix": "R_"},
+    {"directive": "spec", "title": "Specification", "prefix": "S_"},
+    {"directive": "impl", "title": "Implementation", "prefix": "I_"},
+    {"directive": "test", "title": "Test Case", "prefix": "T_"},
+    {"directive": "question", "title": "Open Question", "prefix": "Q_"},
+    {"directive": "decision", "title": "Decision", "prefix": "D_"},
+    {"directive": "feature", "title": "Feature", "prefix": "F_"},
+    {"directive": "initiative", "title": "Initiative", "prefix": "INIT_"},
+    {"directive": "project", "title": "Project", "prefix": "PROJ_"},
+    {"directive": "bug", "title": "Bug", "prefix": "B_"}
+  ],
+  "statuses": [
+    {"name": "draft", "description": "Being written; not yet put forward.", "closing": false},
+    {"name": "proposed", "description": "Put forward for approval.", "closing": false},
+    {"name": "approved", "description": "Approved, and ready to be worked.", "closing": false},
+    {"name": "in_progress", "description": "Being implemented.", "closing": false},
+    {"name": "implemented", "description": "Implemented and released.", "closing": false},
+    {"name": "deferred", "description": "Closed for now; may be reopened.", "closing": true},
+    {"name": "superseded", "description": "Closed: replaced, withdrawn or rejected.", "closing": true}
+  ],
+  "status_aliases": {
+    "accepted": "approved",
+    "amended": "in_progress",
+    "completed": "implemented",
+    "defined": "proposed",
+    "done": "implemented",
+    "fixed": "implemented",
+    "future": "proposed",
+    "open": "proposed",
+    "partial": "in_progress",
+    "partly": "in_progress",
+    "rejected": "superseded",
+    "withdrawn": "superseded"
+  },
+  "link_types": [],
+  "required_options": ["id", "status"]
+}

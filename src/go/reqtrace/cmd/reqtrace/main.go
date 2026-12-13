@@ -8,6 +8,12 @@
 //	reqtrace -verify -runs bender/runs
 //	                    # the same, from Bender's archived run folders: each
 //	                    # label's latest run (-all-runs for every run)
+//	reqtrace -vocabulary
+//	                    # print the shared needs vocabulary (vocabulary.json)
+//	reqtrace -vocabulary-check DIR
+//	                    # classify each needs_* entry in the manifests of a
+//	                    # repository, or a directory of them, as copy,
+//	                    # extension or conflict; exit non-zero on a conflict
 //
 // It needs neither Docker nor Sphinx, so it runs on a laptop and in CI. In this
 // repository the Makefile wraps both as "make reqs" and "make reqs-check", and
@@ -43,7 +49,9 @@ func main() {
 	flag.Var(&runs, "runs", "for -verify: a directory of Bender run folders, such as bender/runs; uses each label's latest run; repeatable")
 	allRuns := flag.Bool("all-runs", false, "for -verify with -runs: use every run, each as its own column, not each label's latest")
 	out := flag.String("out", "", "for -verify: page to write (default docs/requirements/verification_matrix.rst; - for none)")
-	asJSON := flag.Bool("json", false, "for -verify: print the verification as JSON")
+	asJSON := flag.Bool("json", false, "for -verify and -vocabulary-check: print the result as JSON")
+	vocabulary := flag.Bool("vocabulary", false, "print the shared needs vocabulary as JSON and exit")
+	vocabularyCheck := flag.String("vocabulary-check", "", "classify the needs_* manifest entries of a repository, or a directory of repositories, against the shared vocabulary; exit non-zero on a conflict")
 	flag.Parse()
 
 	if *showVersion {
@@ -51,7 +59,10 @@ func main() {
 		return
 	}
 
-	opts := reqtrace.RunOptions{Check: *check, Repo: *repo, Quiet: *quiet, IncludeProposals: *includeProposals}
+	opts := reqtrace.RunOptions{
+		Check: *check, Repo: *repo, Quiet: *quiet, IncludeProposals: *includeProposals,
+		Vocabulary: *vocabulary, VocabularyCheck: *vocabularyCheck, JSON: *asJSON,
+	}
 	if *verify {
 		opts.Verify = &reqtrace.VerifyOptions{Needs: *needs, Results: results, Runs: runs, AllRuns: *allRuns, Out: *out, JSON: *asJSON}
 	}

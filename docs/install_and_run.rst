@@ -334,6 +334,43 @@ If you already have Bartleby, the same tool is built in — no second install:
 Both are front doors onto one function, so they cannot disagree about what a
 check means. Neither needs Docker or Sphinx.
 
+The shared needs vocabulary
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The need types, the status ladder, the status aliases, the link types and the
+options every need carries are defined once, in ``src/go/reqtrace/vocabulary.json``
+(NERD007). ``reqtrace`` judges needs with it, and the ``hmd-tf-bartleby`` image
+renders documentation with it, so a repository needs no ``needs_*`` settings of
+its own to declare them:
+
+.. code-block:: bash
+
+    reqtrace -vocabulary                  # print the vocabulary as JSON
+    reqtrace -vocabulary-check ..         # classify every repository's needs_* entries
+    reqtrace -vocabulary-check . -json    # the same for one repository, as JSON
+    bartleby reqs --vocabulary            # the same tool, from bartleby
+
+``-vocabulary-check`` takes a repository, or a directory of repositories, and
+reports each ``needs_*`` entry in each manifest root as ``copy`` (it repeats a
+shared entry and can be removed), ``extension`` (it adds to the vocabulary and
+stays) or ``conflict`` (it redefines a shared entry, which fails the
+documentation build). It also lists the statuses in use that are neither
+statuses nor aliases. It exits non-zero only on a conflict. A repository
+removes its copies in a commit of its own; reverting that commit still builds,
+because an identical copy is accepted.
+
+Each need's raw ``:status:`` normalises to a *stage*: the status itself, the
+status an alias names (``accepted`` is ``approved``; ``withdrawn`` and
+``rejected`` are ``superseded``), or ``unknown``. A repository may add an alias
+in its manifest's ``needs_status_stages``; mapping a shared status or a shared
+alias elsewhere is an error naming the manifest and the status. A mapping to
+``closed`` is read as ``superseded``, with a deprecation notice. A repository's
+``needs_types`` add to the shared types; they never replace them.
+
+``reqtrace -verify`` reads the ``needs_vocabulary.json`` a bartleby build writes
+beside ``needs.json``, and refuses to judge needs rendered with another
+vocabulary version, saying which side, the image or ``reqtrace``, to update.
+
 
 Configuring Multiple Root Documents
 -----------------------------------
