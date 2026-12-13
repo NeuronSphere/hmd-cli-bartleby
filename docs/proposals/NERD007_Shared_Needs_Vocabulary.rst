@@ -5,7 +5,7 @@ NERD007 Shared Needs Vocabulary
 
 .. req:: Bartleby shall own the needs vocabulary (need types, the status ladder, link types and required options), ship it as the default shared Sphinx configuration, and let repositories only extend it
     :id: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062, nep058
 
     Goal: one definition of the sphinx-needs vocabulary that every
@@ -99,7 +99,7 @@ Specifications
 .. spec:: The vocabulary is one data file owned by the reqtrace module
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC001
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     ``src/go/reqtrace/vocabulary.json`` is the only definition of the needs
@@ -112,7 +112,11 @@ Specifications
       ``S_``), ``impl`` (Implementation, ``I_``), ``test`` (Test Case,
       ``T_``), ``question`` (Open Question, ``Q_``) and ``decision``
       (Decision, ``D_``), the directive, title and prefix every copy in use
-      today already agrees on;
+      today already agrees on; and ``feature`` (Feature, ``F_``),
+      ``initiative`` (Initiative, ``INIT_``), ``project`` (Project,
+      ``PROJ_``), as the repositories that declare them already do, and
+      ``bug`` (Bug, ``B_``), which no repository declares yet. Other types,
+      such as ``nep``, stay repository extensions;
     - ``statuses``: the ladder ``draft``, ``proposed``, ``approved``,
       ``in_progress``, ``implemented``, in that order, and the closing
       statuses ``deferred`` and ``superseded``;
@@ -120,7 +124,8 @@ Specifications
       mapped to one ladder or closing status (for example ``accepted`` to
       ``approved``, ``done`` to ``implemented``, ``withdrawn`` and
       ``rejected`` to ``superseded``);
-    - ``link_types``: per ``HMD_CLI_BARTLEBY_NERD007_SPEC002``;
+    - ``link_types``: per ``HMD_CLI_BARTLEBY_NERD007_SPEC002``, empty until
+      that specification is implemented;
     - ``required_options``: ``id`` and ``status``.
 
     No other file in this repository, and no code, lists any of these
@@ -132,7 +137,7 @@ Specifications
 .. spec:: The link types are the work model's link kinds, derived and not copied
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC002
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     The vocabulary's ``link_types`` are exactly the values of
@@ -146,6 +151,11 @@ Specifications
     package ``hmd-lang-work`` publishes (NEP062, rollout step 3) and does not
     keep its own list; raising the pinned version is how a new kind arrives.
 
+    This specification is implemented once ``hmd-lang-work``'s Go module is
+    published where this repository's CI can resolve it. The other
+    specifications do not wait for it: until then ``link_types`` is empty and
+    ``:links:`` remains the only link.
+
     Verified by: Go test ``TestLinkTypesMatchWorkModel`` in
     ``src/go/reqtrace`` (``go test ./...``), which compares the vocabulary
     with the pinned package's enum.
@@ -153,7 +163,7 @@ Specifications
 .. spec:: The default Sphinx configuration declares the vocabulary
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC003
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     The ``hmd-tf-bartleby`` image writes ``needs_vocabulary.json`` beside its
@@ -179,7 +189,7 @@ Specifications
 .. spec:: A repository may extend the vocabulary; a conflicting redefinition fails the build
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC004
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     A root's ``config`` in the manifest no longer replaces ``needs_types``,
@@ -210,7 +220,7 @@ Specifications
 .. spec:: A status outside the ladder warns, naming the need, and does not fail the build
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC005
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     A need whose ``:status:`` is not one of the vocabulary's statuses gets
@@ -226,7 +236,7 @@ Specifications
 .. spec:: reqtrace reads the same vocabulary, so approved is a stage of its own
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC006
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     ``reqtrace`` takes from ``Vocabulary()``:
@@ -255,7 +265,7 @@ Specifications
 .. spec:: reqtrace refuses a needs.json rendered with another vocabulary version
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC007
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     When ``reqtrace`` reads a ``needs.json`` (``-verify``), it reads the
@@ -271,7 +281,7 @@ Specifications
 .. spec:: Repositories migrate one at a time, additively and reversibly, tracked by a vocabulary check
     :id: HMD_CLI_BARTLEBY_NERD007_SPEC008
     :links: HMD_CLI_BARTLEBY_NERD007
-    :status: draft
+    :status: approved
     :tags: nep062
 
     The shared vocabulary takes effect with the image and ``reqtrace``
@@ -295,25 +305,18 @@ Specifications
     ``src/go/reqtrace`` (``go test ./...``), over a test workspace of three
     repositories holding a copy, an extension and a conflict.
 
-Open questions
---------------
+Decisions
+---------
 
-This repository declares no ``question`` need type yet (it gets one from
-``HMD_CLI_BARTLEBY_NERD007_SPEC001``), so the open questions are listed here.
+Taken when the requirement was refined (2026-12-13):
 
-1. **The ``tests`` link type.** NEP062 lists ``tests`` among the link types;
-   ``hmd-lang-work`` has no such kind. Recommended: drop it from NEP062,
-   because ``verifies`` covers a test naming the specification it checks.
-   The alternative is a NERD in ``hmd-lang-work`` adding the kind first.
-2. **Shared types beyond the six.** ``need_type`` in ``hmd-lang-work`` names
-   feature, bug, nep, initiative and project. Recommended: keep them
-   repository extensions until a second repository declares the same one.
-3. **Version mismatch: fail or warn.** ``HMD_CLI_BARTLEBY_NERD007_SPEC007``
-   fails on any difference, which will stop ``-verify`` whenever the image
-   and the command line are on different releases. Recommended: keep the
-   failure; the image version is not pinned by the command line today, and
-   a silent mismatch is the defect this NERD removes.
-4. **Link types before the Go package exists.**
-   ``HMD_CLI_BARTLEBY_NERD007_SPEC002`` depends on ``hmd-lang-work``
-   publishing its Go package (NEP062, rollout step 3). Should the other
-   specifications wait for it, or ship first with ``link_types`` empty?
+1. **No ``tests`` link type.** ``verifies`` covers a test naming the
+   specification it checks. NEP062's list of link types is amended to match
+   ``hmd-lang-work``.
+2. **Shared types.** ``feature``, ``bug``, ``initiative`` and ``project``
+   are shared (``HMD_CLI_BARTLEBY_NERD007_SPEC001``). ``nep`` stays a
+   repository extension.
+3. **A vocabulary version mismatch fails** (``HMD_CLI_BARTLEBY_NERD007_SPEC007``).
+4. **The other specifications ship before the link types.**
+   ``HMD_CLI_BARTLEBY_NERD007_SPEC002`` waits for ``hmd-lang-work``'s Go
+   module to be published where CI can resolve it.
